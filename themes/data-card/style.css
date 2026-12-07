@@ -2,15 +2,15 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:var(--slide-width);height:var(--slide-height)}
 body{background:var(--bg);color:var(--fg);font:27px/1.32 "DejaVu Sans","Liberation Sans","Noto Sans",sans-serif}
-.slide{position:relative;height:100%;padding:64px;display:flex;flex-direction:column;gap:24px}
+.slide{position:relative;height:100%;padding:64px;display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;gap:24px}
 .mast,.footer{display:flex;justify-content:space-between;gap:18px;color:var(--muted);font:19px/1.4 "DejaVu Sans Mono",monospace;letter-spacing:.07em}
 .mast{padding-bottom:19px;border-bottom:2px solid var(--rule)}
 .kicker{color:var(--accent);text-transform:uppercase}
-main{min-width:0;display:flex;flex-direction:column;gap:14px}
+main{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:19px}
 h1,p,ul,figure{margin:0;overflow-wrap:anywhere}
 h1{font-size:64px;line-height:1.05;font-weight:750;letter-spacing:-.038em}
-p{max-width:96%;font-size:30px}
-ul{display:grid;gap:9px;padding-left:40px;font-size:28px}
+p{max-width:96%;font-size:37px}
+ul{display:grid;gap:9px;padding-left:40px;font-size:33px}
 li::marker{color:var(--accent)}
 figure{margin-top:9px}
 figure img{display:block;width:100%;height:auto;max-height:calc(var(--slide-height) * .35);object-fit:contain;object-position:left;background:var(--panel)}
@@ -21,7 +21,7 @@ svg.chart .accent-fill{fill:var(--accent)}
 svg.chart .track{fill:var(--panel)}
 svg.chart .rule{stroke:var(--rule);stroke-width:2}
 .footer{margin-top:auto;border-top:2px solid var(--rule);padding-top:14px;overflow-wrap:anywhere}
-.cover h1{font-size:79px}
+.cover h1{font-size:88px}
 .landscape .slide{gap:13px}
 .landscape h1,.landscape .cover h1{font-size:47px}
 .landscape main{gap:9px}
