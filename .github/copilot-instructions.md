@@ -1,0 +1,1 @@
+Read ../AGENTS.md before modifying this offline renderer. Install with `python -m pip install -r requirements.txt`, `python -m pip install -e .`, then `python -m playwright install chromium`. Run `pytest -q` and `python -m carousel_studio package --input tests/fixtures/sample_engineering_ru.json --out out`. No credentials, publication, or external API in code or tests.
