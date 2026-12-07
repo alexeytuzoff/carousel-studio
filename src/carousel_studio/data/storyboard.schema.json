@@ -305,6 +305,11 @@
               }
             ]
           },
+          "svg_inline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32768
+          },
           "image": {
             "type": "object",
             "properties": {
@@ -312,6 +317,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500
+              },
+              "layout": {
+                "enum": [
+                  "framed",
+                  "split_top",
+                  "cover_bg"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "use_theme_style": {
+                "type": "boolean"
               },
               "caption": {
                 "type": "string",

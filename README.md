@@ -22,12 +22,13 @@ On Linux where GUI libraries are missing, provision with **python -m playwright 
 
 ## CLI
 
-- **validate** checks JSON, artwork path and editorial limits.
+- **validate** checks JSON, artwork path, safe inline SVG, composition exclusions and editorial limits.
 - **render** writes PNGs, multi-page PDF and a manifest to **out/<date>_<slug>/**.
 - **package** writes the same manifest and channel subfolders, following the storyboard platforms.
+- **generate-visuals** (optional, separate from offline rendering) generates illustrations declared via `image.prompt` into `--assets-dir` using `GEMINI_API_KEY` (default, header `x-goog-api-key`, model via `GEMINI_IMAGE_MODEL`) or `MINIMAX_API_KEY`. Supports `--provider gemini|minimax`, `--no-theme-style`, `--dry-run`, and `--force`, validates decoded bytes via Pillow, and caches hashes in `.visuals_cache.json`.
 - **render/package** take **--aspect portrait|square|landscape**, **--dry-run**, and the other shared validation flags. **--dry-run** generates HTML/SVG in memory only, checks assets and reports layout QA as not run. **--assets-dir** changes the single allowed image root. Output must not exist already; a failing layout does not publish partial files.
 
-Portrait is 1080 × 1350; square is 1080 × 1080; landscape is 1200 × 627. PDF page dimensions use CSS pixels at 96 dpi. Theme variants are dark and light. A synthetically generated picture in the EN tests demonstrates credit and caption.
+Portrait is 1080 × 1350; square is 1080 × 1080; landscape is 1200 × 627. PDF page dimensions use CSS pixels at 96 dpi. Theme variants are dark and light. Slides support structured `chart`, sanitized `svg_inline` diagrams (mutually exclusive with `chart`), and `image.layout` modes `framed`, `split_top`, and `cover_bg` (with a theme-matched gradient scrim). A synthetically generated picture in the EN tests demonstrates credit and caption.
 
 ## Google Antigravity Cloud Environment
 

@@ -67,3 +67,50 @@ def test_symlink_escape(tmp_path):
         pytest.skip("symlink creation unavailable on this runner")
     with pytest.raises(ValueError, match="within"):
         asset_path(root, "image.png")
+
+
+def test_visual_composition_rules(tmp_path, board):
+    img_file = tmp_path / "bg.png"
+    img_file.write_bytes(b"placeholder")
+    svg = '<svg viewBox="0 0 400 200"><rect x="10" y="10" width="100" height="50" fill="var(--accent)"/></svg>'
+
+    # chart + svg_inline -> rejected
+    b1 = json.loads(json.dumps(board))
+    b1["slides"][2]["svg_inline"] = svg
+    with pytest.raises(ValueError, match="cannot be combined"):
+        load(save(tmp_path, b1))
+
+    # framed (default and explicit) + chart -> rejected
+    for layout in (None, "framed", "split_top"):
+        b2 = json.loads(json.dumps(board))
+        img = {"path": "bg.png"}
+        if layout is not None:
+            img["layout"] = layout
+        b2["slides"][2]["image"] = img
+        with pytest.raises(ValueError, match="cannot be combined"):
+            load(save(tmp_path, b2), assets_dir=tmp_path)
+
+    # framed / split_top + svg_inline -> rejected
+    for layout in ("framed", "split_top"):
+        b3 = json.loads(json.dumps(board))
+        b3["slides"][1]["svg_inline"] = svg
+        b3["slides"][1]["image"] = {"path": "bg.png", "layout": layout}
+        with pytest.raises(ValueError, match="cannot be combined"):
+            load(save(tmp_path, b3), assets_dir=tmp_path)
+
+    # cover_bg + chart and cover_bg + svg_inline -> allowed
+    b4 = json.loads(json.dumps(board))
+    b4["slides"][2]["image"] = {"path": "bg.png", "layout": "cover_bg"}
+    b4["slides"][1]["svg_inline"] = svg
+    b4["slides"][1]["image"] = {"path": "bg.png", "layout": "cover_bg", "prompt": "В современном мире"}
+    loaded, assets, warnings = load(save(tmp_path, b4), assets_dir=tmp_path, strict_style=True)
+    assert loaded["slides"][1]["svg_inline"].startswith("<svg ")
+    assert "s02" in assets and "s03" in assets
+    assert warnings == []
+
+    # unsafe svg_inline rejected during schema load
+    b5 = json.loads(json.dumps(board))
+    b5["slides"][1]["svg_inline"] = '<svg viewBox="0 0 100 100"><script>alert(1)</script></svg>'
+    with pytest.raises(ValueError, match="disallows tag"):
+        load(save(tmp_path, b5))
+
