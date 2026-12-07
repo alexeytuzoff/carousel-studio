@@ -23,13 +23,19 @@ def check_dom(page, i, width, height):
           const r=t.getBoundingClientRect(), s=t.ownerSVGElement.getBoundingClientRect();
           bounds.chart = Math.max(bounds.chart||0, r.right-s.right, r.bottom-s.bottom, s.left-r.left, s.top-r.top);
         }
-        return {bounds, broken:[...document.images].some(n=>!n.complete || !n.naturalWidth)};
+        const emptySvg = [...document.querySelectorAll('main svg')].some(s => {
+          const r = s.getBoundingClientRect();
+          return r.width <= 0 || r.height <= 0;
+        });
+        return {bounds, broken:[...document.images].some(n=>!n.complete || !n.naturalWidth), emptySvg};
     }""", [width, height])
     overflow = {k: round(v, 2) for k, v in result["bounds"].items() if v > 0.02}
     if overflow:
         raise LayoutQAError(f"slide {i:02}: layout overflow {overflow} px")
     if result["broken"]:
         raise LayoutQAError(f"slide {i:02}: broken image")
+    if result["emptySvg"]:
+        raise LayoutQAError(f"slide {i:02}: SVG has zero rendered size")
 
 
 def check_png(path, i, width, height):

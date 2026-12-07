@@ -8,7 +8,10 @@ from importlib.resources import files
 import regex
 from jsonschema import Draft202012Validator, FormatChecker
 
+from .svg_sanitize import sanitize_svg
+
 PLATFORMS = ("linkedin", "instagram", "threads", "bluesky")
+IMAGE_LAYOUTS = ("framed", "split_top", "cover_bg")
 STAMP = ("в современном мире", "не секрет, что", "давайте разберёмся",
          "unlock the power", "game-changer", "in today's fast-paced world")
 WORD = regex.compile(r"[\p{L}\p{N}]+(?:[-‑’'][\p{L}\p{N}]+)*")
@@ -18,7 +21,7 @@ def words(s):
     return len(WORD.findall(s))
 
 
-def asset_path(root, raw):
+def asset_path(root, raw, *, must_exist=True):
     root = Path(root).resolve()
     rel = Path(raw)
     win = PureWindowsPath(raw)
@@ -27,8 +30,11 @@ def asset_path(root, raw):
     target = (root / rel).resolve()
     if not target.is_relative_to(root):
         raise ValueError("image.path must stay within the assets directory")
-    if not target.is_file():
-        raise ValueError(f"image not found: {raw}")
+    if must_exist:
+        if not target.is_file():
+            raise ValueError(f"image not found: {raw}")
+    elif target.exists() and not target.is_file():
+        raise ValueError(f"image path is not a regular file: {raw}")
     if target.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
         raise ValueError("image must be PNG, JPEG or WebP")
     return target
@@ -54,7 +60,7 @@ def _numbers(node):
             _numbers(value)
 
 
-def load(input_path, *, assets_dir=None, strict_style=False):
+def load(input_path, *, assets_dir=None, strict_style=False, require_assets=True):
     input_path = Path(input_path)
     board = json.loads(input_path.read_text(encoding="utf-8"), object_pairs_hook=_object)
     _numbers(board)
@@ -88,8 +94,21 @@ def load(input_path, *, assets_dir=None, strict_style=False):
             raise ValueError(f"slide {i}: alt_text too short")
         if kind == "chart" and "chart" not in slide:
             raise ValueError(f"slide {i}: chart data is required")
+        has_chart = "chart" in slide
+        has_svg = "svg_inline" in slide
+        if has_chart and has_svg:
+            raise ValueError(f"slide {i}: chart and svg_inline cannot be combined on the same slide")
+        if has_svg:
+            slide["svg_inline"] = sanitize_svg(slide["svg_inline"], alt_text=slide["alt_text"])
         if slide.get("image"):
-            assets[sid] = asset_path(assets_dir if assets_dir is not None else input_path.parent, slide["image"]["path"])
+            layout = slide["image"].get("layout", "framed")
+            if layout in ("framed", "split_top") and (has_chart or has_svg):
+                raise ValueError(f"slide {i}: image layout {layout!r} cannot be combined with chart or svg_inline")
+            assets[sid] = asset_path(
+                assets_dir if assets_dir is not None else input_path.parent,
+                slide["image"]["path"],
+                must_exist=require_assets,
+            )
         def strings(value):
             if isinstance(value, str):
                 yield value
@@ -98,7 +117,7 @@ def load(input_path, *, assets_dir=None, strict_style=False):
                     yield from strings(item)
             elif isinstance(value, dict):
                 for key, item in value.items():
-                    if key not in ("path", "id", "kind", "type"):
+                    if key not in ("path", "id", "kind", "type", "svg_inline", "layout", "prompt", "use_theme_style"):
                         yield from strings(item)
         phrase = " ".join(strings(slide)).casefold().replace("’", "'")
         warnings.extend(f"slide {i}: style cliché {stamp!r}" for stamp in STAMP if stamp in phrase)
