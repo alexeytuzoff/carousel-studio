@@ -1,0 +1,34 @@
+
+*{box-sizing:border-box}
+html,body{margin:0;width:var(--slide-width);height:var(--slide-height)}
+body{background:var(--bg);color:var(--fg);font:27px/1.32 "DejaVu Sans","Liberation Sans","Noto Sans",sans-serif}
+.slide{position:relative;height:100%;padding:64px;display:flex;flex-direction:column;gap:24px}
+.mast,.footer{display:flex;justify-content:space-between;gap:18px;color:var(--muted);font:19px/1.4 "DejaVu Sans Mono",monospace;letter-spacing:.07em}
+.mast{padding-bottom:19px;border-bottom:2px solid var(--rule)}
+.kicker{color:var(--accent);text-transform:uppercase}
+main{min-width:0;display:flex;flex-direction:column;gap:14px}
+h1,p,ul,figure{margin:0;overflow-wrap:anywhere}
+h1{font-size:64px;line-height:1.05;font-weight:750;letter-spacing:-.038em}
+p{max-width:96%;font-size:30px}
+ul{display:grid;gap:9px;padding-left:40px;font-size:28px}
+li::marker{color:var(--accent)}
+figure{margin-top:9px}
+figure img{display:block;width:100%;height:auto;max-height:calc(var(--slide-height) * .35);object-fit:contain;object-position:left;background:var(--panel)}
+figcaption{font-size:18px;color:var(--muted);padding-top:7px}
+svg.chart{display:block;width:100%;height:auto;margin:5px 0;font:25px "DejaVu Sans",sans-serif;fill:var(--fg)}
+svg.chart .metric{fill:var(--accent);font-weight:700}
+svg.chart .accent-fill{fill:var(--accent)}
+svg.chart .track{fill:var(--panel)}
+svg.chart .rule{stroke:var(--rule);stroke-width:2}
+.footer{margin-top:auto;border-top:2px solid var(--rule);padding-top:14px;overflow-wrap:anywhere}
+.cover h1{font-size:79px}
+.landscape .slide{gap:13px}
+.landscape h1,.landscape .cover h1{font-size:47px}
+.landscape main{gap:9px}
+.landscape p,.landscape ul{font-size:23px}
+.landscape svg.chart{max-height:228px}
+.landscape figure img{max-height:165px}
+
+body.light{--bg:#f9f8f3;--fg:#181f31;--muted:#444c60;--accent:#283299;--rule:#9da5bd;--panel:#e3e5f5}
+body.dark{--bg:#17192b;--fg:#f7f4ff;--muted:#c9cbea;--accent:#bdb2ff;--rule:#777393;--panel:#343351}
+h1{font-size:58px} main{border-top:6px solid var(--accent);padding-top:13px} .mast{border-bottom:0}

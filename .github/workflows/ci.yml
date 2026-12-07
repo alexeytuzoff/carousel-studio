@@ -1,0 +1,34 @@
+name: Carousel CI
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    timeout-minutes: 15
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core fonts-liberation
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -e .
+      - if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - if: runner.os == 'Windows'
+        run: python -m playwright install chromium
+      - run: python -m pytest -q
+      - run: python -m carousel_studio package --input tests/fixtures/sample_engineering_ru.json --out smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carousel-sample-${{ runner.os }}
+          path: smoke/
+          if-no-files-found: error

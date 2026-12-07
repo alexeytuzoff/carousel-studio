@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "slug": "archive",
+  "date": "2026-12-07",
+  "language": "en",
+  "theme": "editorial-archive",
+  "slides": [
+    {
+      "id": "s01",
+      "kind": "cover",
+      "title": "A photograph and its missing caption",
+      "body": "A synthetic example about checking a photograph against its archive record.",
+      "alt_text": "A monochrome archival-style test image with geometric forms.",
+      "image": {
+        "path": "archive.png",
+        "caption": "A synthetic image made for the test.",
+        "credit": "Carousel Studio test fixture"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "summary",
+      "title": "Keep the provenance with the image",
+      "alt_text": "The last slide recommends keeping a reliable image credit."
+    }
+  ]
+}
